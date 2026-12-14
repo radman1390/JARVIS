@@ -1,0 +1,85 @@
+{
+  "name": "jarvis",
+  "productName": "JARVIS",
+  "version": "0.1.0",
+  "description": "دستیار صوتی شخصی JARVIS برای ویندوز",
+  "author": "Radman",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "assets": "node scripts/make-icons.js && node scripts/copy-fonts.js",
+    "start": "electron .",
+    "test": "node --test test/main.test.mjs test/hotkey.test.mjs test/brain.test.mjs test/tools.test.mjs test/memory.test.mjs test/brain-router.test.cjs test/brain-adapter.test.cjs test/persian-guard.test.cjs && node test/speech.test.mjs && node test/tts.test.mjs && node test/renderer.test.mjs",
+    "test:main": "node --test test/main.test.mjs",
+    "test:renderer": "node test/renderer.test.mjs",
+    "pack:win": "npm run assets && electron-builder --win --dir",
+    "dist:win": "npm run assets && electron-builder --win nsis --x64",
+    "dist:win:zip": "npm run assets && electron-builder --win zip --x64",
+    "test:speech": "node test/speech.test.mjs",
+    "test:tts": "node test/tts.test.mjs",
+    "test:brain": "node --test test/brain.test.mjs",
+    "test:tools": "node --test test/tools.test.mjs",
+    "test:memory": "node --test test/memory.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/vazirmatn": "^5.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.0"
+  },
+  "build": {
+    "appId": "com.radman.jarvis",
+    "productName": "JARVIS",
+    "copyright": "© 2026 Radman",
+    "directories": {
+      "output": "dist"
+    },
+    "extraFiles": [
+      "README.md"
+    ],
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "jarvis-core/server.py",
+      "jarvis-core/requirements.txt",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "JARVIS-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JARVIS",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "asarUnpack": [
+      "jarvis-core/**"
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.5",
+    "ws": "^8.23.2"
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true,
+    "uiohook-napi@1.5.5": true
+  }
+}

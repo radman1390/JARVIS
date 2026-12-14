@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'"
+    />
+    <title>JARVIS</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">JARVIS</span>
+          <span class="brand-state" id="stateLabel">آماده</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="stop-all-btn" id="stopAllBtn" type="button" title="قطع ضبط، پاسخ و صدا" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /></svg>
+            قطع
+          </button>
+          <div class="mode-wrap">
+            <button
+              class="mode-badge"
+              id="modeBadge"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              title="تغییر حالت"
+            >
+              <span class="mode-dot" aria-hidden="true"></span>
+              <span id="modeLabel">خانه</span>
+            </button>
+            <div class="mode-menu" id="modeMenu" role="menu" aria-label="حالت جارویس" hidden>
+              <button type="button" role="menuitemradio" data-mode="home" aria-checked="true">
+                <strong>خانه</strong><small>کوتاه و دوستانه، صدا روشن</small>
+              </button>
+              <button type="button" role="menuitemradio" data-mode="work" aria-checked="false">
+                <strong>کار</strong><small>دقیق، ابزارهای بیشتر</small>
+              </button>
+              <button type="button" role="menuitemradio" data-mode="meeting" aria-checked="false">
+                <strong>جلسه</strong><small>میکروفون و صدا خاموش، فقط متن</small>
+              </button>
+              <button type="button" role="menuitemradio" data-mode="voice" aria-checked="false">
+                <strong>دستیار صوتی</strong><small>گوش دادن پیوسته، فقط زیرنویس</small>
+              </button>
+            </div>
+          </div>
+          <button
+            class="icon-btn"
+            id="newChatBtn"
+            type="button"
+            aria-label="گفتگوی تازه"
+            title="گفتگوی تازه"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button
+            class="icon-btn"
+            id="settingsBtn"
+            type="button"
+            aria-label="تنظیمات"
+            aria-expanded="false"
+            title="تنظیمات"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h8M17 17h3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+              <circle cx="14.5" cy="7" r="2.1" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="9.5" cy="12" r="2.1" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="14.5" cy="17" r="2.1" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <button
+            class="icon-btn"
+            id="screenLookBtn"
+            type="button"
+            aria-label="صفحه‌م رو ببین"
+            title="صفحه‌م رو ببین (Gemini)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4.5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M9 20h6M12 16.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button
+            class="icon-btn theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="تغییر حالت روشن و تیره"
+            aria-pressed="false"
+            title="رفتن به حالت روشن"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20 14.4A8.3 8.3 0 0 1 9.6 4a8.5 8.5 0 1 0 10.4 10.4Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+              </g>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="settings-backdrop" id="settingsBackdrop" hidden></div>
+      <section class="settings" id="settings" aria-label="تنظیمات" hidden>
+        <header class="settings-head">
+          <h2>تنظیمات</h2>
+          <button class="icon-btn" id="settingsClose" type="button" aria-label="بستن تنظیمات">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>مدل صوتی</span>
+            <span class="setting-hint" id="modelHint">دقت بیشتر، کندتر (پیش‌فرض)</span>
+          </div>
+          <div class="segmented" id="modelGroup" role="radiogroup" aria-label="مدل صوتی">
+            <button type="button" role="radio" data-model="small" aria-checked="false">کوچک</button>
+            <button type="button" role="radio" data-model="medium" aria-checked="true">متوسط</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>تشخیص سکوت</span>
+            <span class="setting-hint">خودکار ضبط را می‌بندد</span>
+          </div>
+          <button class="switch" id="autoStopToggle" type="button" role="switch" aria-checked="true" aria-label="تشخیص سکوت">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="setting" id="silenceGroup" role="radiogroup" aria-label="مدت سکوت">
+          <div class="setting-label">
+            <span>مدت سکوت</span>
+            <span class="setting-hint">چند ثانیه بی‌صدا بمانی</span>
+          </div>
+          <div class="segmented">
+            <button type="button" role="radio" data-silence="3000" aria-checked="false">۳ ثانیه</button>
+            <button type="button" role="radio" data-silence="5000" aria-checked="true">۵ ثانیه</button>
+            <button type="button" role="radio" data-silence="8000" aria-checked="false">۸ ثانیه</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label class="setting-label" for="micSelect"><span>میکروفون</span></label>
+          <select class="select" id="micSelect" aria-label="میکروفون">
+            <option value="">میکروفون پیش‌فرض</option>
+          </select>
+          <button class="ghost-btn" id="micRefresh" type="button">به‌روزرسانی فهرست دستگاه‌ها</button>
+          <p class="setting-note">اگر چند میکروفون داری، اینجا یکی را انتخاب کن.</p>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label"><span>میان‌بر صفحه‌کلید</span></div>
+          <div class="shortcut-list">
+            <div class="shortcut-row">
+              <span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Space</kbd></span>
+              <span>نگه دار و بگو</span>
+            </div>
+            <div class="shortcut-row">
+              <span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>X</kbd></span>
+              <span>لغو ضبط</span>
+            </div>
+          </div>
+          <p class="setting-note" id="hotkeyNote"></p>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>صدای جارویس</span>
+            <span class="setting-hint" id="voiceHint"></span>
+          </div>
+          <div class="voice-row">
+            <select class="select" id="voiceSelect" aria-label="صدای جارویس"></select>
+            <button class="icon-btn" id="voicePreview" type="button" aria-label="شنیدن نمونه" title="شنیدن نمونه">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+          <p class="setting-note" id="voiceNote"></p>
+        </div>
+
+        <div class="voice-guide" id="voiceGuide" hidden>
+          <p class="guide-title">صدای فارسی نصب نیست</p>
+          <p class="guide-text">این دو فایل را دانلود کن و در پوشه‌ی زیر بگذار:</p>
+          <div class="guide-files">
+            <code>fa_IR-amir-medium.onnx</code>
+            <code>fa_IR-amir-medium.onnx.json</code>
+          </div>
+          <p class="guide-path" id="voiceDir"></p>
+          <button class="ghost-btn" id="voiceGuideOpen" type="button">باز کردن صفحه‌ی دانلود</button>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label"><span>سرعت گفتار</span></div>
+          <div class="segmented" id="rateGroup" role="radiogroup" aria-label="سرعت گفتار">
+            <button type="button" role="radio" data-rate="0.85" aria-checked="false">آرام</button>
+            <button type="button" role="radio" data-rate="1" aria-checked="true">معمولی</button>
+            <button type="button" role="radio" data-rate="1.15" aria-checked="false">سریع</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>پخش صدا</span>
+            <span class="setting-hint">اگر خاموش باشد فقط متن می‌بینی</span>
+          </div>
+          <button class="switch" id="muteToggle" type="button" role="switch" aria-checked="true" aria-label="پخش صدا">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>وضعیت صدا</span>
+            <span class="status-pill" id="speechStatus" data-state="starting">در حال آماده‌سازی</span>
+          </div>
+          <p class="setting-note" id="speechMessage">مدل صوتی در حال آماده‌سازی است…</p>
+          <button class="ghost-btn" id="speechRetry" type="button" hidden>تلاش دوباره</button>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>مغز جارویس</span>
+            <span class="setting-hint" id="brainHint">Ollama محلی</span>
+          </div>
+          <div class="segmented" id="brainModeGroup" role="radiogroup" aria-label="حالت مغز">
+            <button type="button" role="radio" data-brain="hybrid" aria-checked="true">ترکیبی</button>
+            <button type="button" role="radio" data-brain="gemini" aria-checked="false">Gemini</button>
+            <button type="button" role="radio" data-brain="local" aria-checked="false">محلی</button>
+          </div>
+        </div>
+
+        <div id="geminiFields" hidden>
+          <div class="setting">
+            <label class="setting-label" for="geminiKey">
+              <span>کلید Gemini</span>
+              <span class="setting-hint" id="geminiHint">ذخیره نشده</span>
+            </label>
+            <input
+              class="select field"
+              id="geminiKey"
+              type="password"
+              dir="ltr"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="کلید فقط روی این کامپیوتر ذخیره می‌شود"
+              aria-label="کلید Gemini"
+            />
+            <div class="key-actions">
+              <button class="ghost-btn" id="geminiKeySave" type="button">ذخیره‌ی کلید</button>
+              <button class="ghost-btn" id="geminiKeyClear" type="button" hidden>پاک کردن کلید</button>
+            </div>
+            <p class="setting-note" id="geminiMessage">بدون کلید، جارویس فقط از مدل محلی استفاده می‌کند.</p>
+          </div>
+        </div>
+
+        <div id="ollamaFields">
+          <div class="setting">
+            <label class="setting-label" for="ollamaUrl"><span>آدرس Ollama</span></label>
+            <input
+              class="select field"
+              id="ollamaUrl"
+              type="url"
+              dir="ltr"
+              value="http://127.0.0.1:11434"
+              aria-label="آدرس Ollama"
+            />
+          </div>
+          <div class="setting">
+            <label class="setting-label" for="ollamaModel"><span>نام مدل</span></label>
+            <input
+              class="select field"
+              id="ollamaModel"
+              type="text"
+              dir="ltr"
+              value="qwen2.5"
+              aria-label="نام مدل Ollama"
+            />
+          </div>
+          <div class="setting">
+            <div class="setting-label">
+              <span>وضعیت مغز</span>
+              <span class="status-pill" id="brainStatus" data-state="idle">بررسی نشده</span>
+            </div>
+            <p class="setting-note" id="brainMessage">Ollama باید روی این کامپیوتر نصب و روشن باشد.</p>
+            <button class="ghost-btn" id="brainCheck" type="button">بررسی Ollama</button>
+          </div>
+          <div class="brain-guide" id="ollamaGuide" hidden>
+            <p class="guide-title">Ollama آماده نیست</p>
+            <p class="guide-text">Ollama را از سایت رسمی نصب کن. بعد این دستورها را در ترمینال اجرا کن:</p>
+            <div class="guide-commands" id="ollamaCommands">
+              <code>ollama serve</code>
+              <code>ollama pull qwen2.5</code>
+            </div>
+            <button class="ghost-btn" id="ollamaOpen" type="button">باز کردن صفحه‌ی دانلود</button>
+          </div>
+        </div>
+
+        <div id="openaiFields" hidden>
+          <div class="setting">
+            <label class="setting-label" for="openaiBase"><span>آدرس پایه</span></label>
+            <input
+              class="select field"
+              id="openaiBase"
+              type="url"
+              dir="ltr"
+              value="https://api.openai.com/v1"
+              aria-label="آدرس پایه‌ی سرویس"
+            />
+          </div>
+          <div class="setting">
+            <label class="setting-label" for="openaiModel"><span>نام مدل</span></label>
+            <input
+              class="select field"
+              id="openaiModel"
+              type="text"
+              dir="ltr"
+              placeholder="gpt-4o-mini"
+              aria-label="نام مدل سرویس"
+            />
+          </div>
+          <div class="setting">
+            <label class="setting-label" for="openaiKey">
+              <span>کلید API</span>
+              <span class="setting-hint" id="keyHint">ذخیره نشده</span>
+            </label>
+            <input
+              class="select field"
+              id="openaiKey"
+              type="password"
+              dir="ltr"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="کلید فقط روی این کامپیوتر ذخیره می‌شود"
+              aria-label="کلید API"
+            />
+            <div class="key-actions">
+              <button class="ghost-btn" id="brainKeySave" type="button">ذخیره‌ی کلید</button>
+              <button class="ghost-btn" id="brainKeyClear" type="button" hidden>پاک کردن کلید</button>
+            </div>
+            <p class="setting-note" id="keyMessage"></p>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>گفتگوها</span>
+            <span class="setting-hint">ذخیره روی این سیستم</span>
+          </div>
+          <p class="setting-note">گفتگوهای قبلی همین‌جا می‌مانند. می‌توانی یکی را باز کنی یا گفتگوی تازه بسازی.</p>
+          <div class="key-actions">
+            <button class="ghost-btn" id="conversationsOpen" type="button">گفتگوهای قبلی</button>
+            <button class="ghost-btn" id="conversationsNew" type="button">گفتگوی تازه</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>حافظه</span>
+            <span class="setting-hint">محلی و قابل پاک کردن</span>
+          </div>
+          <p class="setting-note">اسم، برنامه‌های پرکاربرد و ترجیح‌هایی که جارویس از گفتگو یاد گرفته است.</p>
+          <button class="ghost-btn" id="memoryOpen" type="button">دیدن حافظه</button>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <span>گزارش ابزارها</span>
+            <span class="setting-hint">لاگ محلی</span>
+          </div>
+          <p class="setting-note">هر ابزار اجراشده با زمان، ورودی، نتیجه و وضعیت تأیید ثبت می‌شود.</p>
+          <button class="ghost-btn" id="toolLogOpen" type="button">دیدن گزارش ابزارها</button>
+        </div>
+
+        <p class="settings-foot">
+          گفتگوها و حافظه فقط روی این کامپیوتر ذخیره می‌شوند. در حالت Ollama، مدل هم روی همین سیستم می‌ماند. در حالت سرویس ابری، متن گفتگو برای پاسخ به سرویس انتخابی تو می‌رود.
+        </p>
+      </section>
+
+      <section class="stage">
+        <div class="orb-wrap" aria-hidden="true">
+          <canvas id="orb"></canvas>
+        </div>
+        <p class="stage-note" id="stageNote">در خدمتم، رادمن</p>
+      </section>
+
+      <main class="chat" id="chat" role="log" aria-live="polite" aria-label="گفت‌وگو">
+        <p class="empty" id="empty">پیامی بنویس؛ جواب می‌دهم.</p>
+      </main>
+
+      <button class="speak-stop" id="speakStop" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+        </svg>
+        توقف صدا
+      </button>
+
+      <button class="speak-stop cancel-answer" id="cancelAnswer" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        لغو پاسخ
+      </button>
+
+      <div class="tool-overlay" id="toolConfirmOverlay" hidden>
+        <section class="tool-confirm" role="dialog" aria-modal="true" aria-labelledby="toolConfirmTitle">
+          <p class="tool-kicker">تأیید کار حساس</p>
+          <h3 id="toolConfirmTitle">اجازه می‌دهی این کار انجام شود؟</h3>
+          <p class="tool-name" id="toolConfirmTool"></p>
+          <pre class="tool-summary" id="toolConfirmSummary"></pre>
+          <p class="tool-note">فقط تو می‌توانی تأیید کنی. مدل نمی‌تواند خودش تأیید بدهد.</p>
+          <div class="tool-actions">
+            <button class="ghost-btn" id="toolDeny" type="button">رد</button>
+            <button class="approve-btn" id="toolApprove" type="button">تأیید</button>
+          </div>
+          <p class="tool-keys"><kbd>Enter</kbd> تأیید · <kbd>Esc</kbd> رد</p>
+        </section>
+      </div>
+
+      <div class="tool-overlay" id="toolLogOverlay" hidden>
+        <section class="tool-log" role="dialog" aria-modal="true" aria-labelledby="toolLogTitle">
+          <header class="tool-log-head">
+            <h3 id="toolLogTitle">گزارش ابزارها</h3>
+            <button class="icon-btn" id="toolLogClose" type="button" aria-label="بستن گزارش">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </header>
+          <p class="tool-note">آخرین کارهای اجراشده روی این کامپیوتر.</p>
+          <div class="tool-log-list" id="toolLogList"></div>
+        </section>
+      </div>
+
+      <div class="tool-overlay" id="historyOverlay" hidden>
+        <section class="tool-log" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+          <header class="tool-log-head">
+            <h3 id="historyTitle">گفتگوهای قبلی</h3>
+            <button class="icon-btn" id="historyClose" type="button" aria-label="بستن گفتگوها">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </header>
+          <div class="history-actions">
+            <button class="approve-btn compact" id="historyNew" type="button">گفتگوی تازه</button>
+          </div>
+          <div class="tool-log-list" id="historyList"></div>
+        </section>
+      </div>
+
+      <div class="tool-overlay" id="memoryOverlay" hidden>
+        <section class="tool-log" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+          <header class="tool-log-head">
+            <h3 id="memoryTitle">حافظه</h3>
+            <button class="icon-btn" id="memoryClose" type="button" aria-label="بستن حافظه">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </header>
+          <p class="tool-note">این‌ها فقط روی این سیستم ذخیره شده‌اند. هر مورد را می‌توانی پاک کنی.</p>
+          <div class="tool-log-list" id="memoryList"></div>
+          <div class="history-actions">
+            <button class="ghost-btn" id="memoryClear" type="button">پاک کردن همه</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="voice-mode" id="voiceMode" hidden>
+        <div class="voice-controls">
+          <button class="ghost-btn" id="voiceLook" type="button">صفحه‌م رو ببین</button>
+          <button class="ghost-btn cut" id="voiceCut" type="button">گوش می‌دهم</button>
+          <button class="ghost-btn" id="voiceStopBtn" type="button">توقف موقت</button>
+          <button class="ghost-btn" id="voiceExit" type="button">خروج</button>
+        </div>
+        <div class="voice-caption-wrap">
+          <div class="voice-level" aria-hidden="true"><span class="voice-level-bar" id="voiceLevelBar"></span></div>
+          <p class="voice-state" id="voiceState">گوش می‌دهم…</p>
+          <p class="voice-answer" id="voiceAnswer" dir="rtl" hidden></p>
+          <p class="voice-caption" id="voiceCaption" dir="rtl"></p>
+        </div>
+      </div>
+
+      <div class="notice" id="notice" role="alert" hidden>
+        <span class="notice-text" id="noticeText"></span>
+        <button class="notice-close" id="noticeClose" type="button" aria-label="بستن پیام">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <button
+          class="mic"
+          id="micBtn"
+          type="button"
+          aria-label="نگه داشتن برای صحبت"
+          aria-pressed="false"
+          title="برای صحبت نگه دار (Ctrl+Alt+Space)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path
+              d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <input
+          class="input"
+          id="input"
+          type="text"
+          dir="auto"
+          maxlength="500"
+          placeholder="پیامی بنویس…"
+          aria-label="متن پیام"
+          enterkeyhint="send"
+        />
+        <button class="send" id="send" type="submit" aria-label="ارسال پیام" title="ارسال">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M19 12H5M11 6l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <script src="orb.js"></script>
+    <script src="recorder.js"></script>
+    <script src="speaker.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

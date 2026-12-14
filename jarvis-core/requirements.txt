@@ -1,0 +1,4 @@
+faster-whisper>=1.1,<2
+piper-tts>=1.9,<2
+websockets>=12,<16
+numpy>=1.26,<3

@@ -1,0 +1,115 @@
+JARVIS — راهنمای نصب از سورس روی ویندوز
+========================================
+
+این بسته فقط سورس است. Node.js، Python، Ollama و مدل‌ها داخل آن نیستند.
+
+--- پیش‌نیازها ---
+
+1) Node.js نسخه ۲۲ LTS یا بالاتر:
+   https://nodejs.org
+
+2) Python نسخه ۳.۱۰ یا بالاتر:
+   https://www.python.org/downloads/windows/
+   هنگام نصب، گزینه Add Python to PATH را روشن کن.
+
+3) Ollama:
+   https://ollama.com/download
+
+--- مرحله ۱: استخراج ---
+
+فایل ZIP را در مسیری بدون فاصله و فارسی استخراج کن. مثلا:
+
+  C:\JARVIS
+
+بعد یک ترمینال (Command Prompt یا PowerShell) باز کن و به پوشه برو:
+
+  cd C:\JARVIS
+
+--- مرحله ۲: بررسی Node ---
+
+  node --version
+  npm --version
+
+اگر خطا داد، Node.js را نصب کن و ترمینال را دوباره باز کن.
+
+--- مرحله ۳: محیط پایتون ---
+
+  cd jarvis-core
+  py -3 -m venv .venv
+  .venv\Scripts\python -m pip install --upgrade pip
+  .venv\Scripts\python -m pip install -r requirements.txt
+  cd ..
+
+اگر py پیدا نشد، از python استفاده کن:
+
+  python -m venv .venv
+  .venv\Scripts\python -m pip install --upgrade pip
+  .venv\Scripts\python -m pip install -r requirements.txt
+  cd ..
+
+--- مرحله ۴: Ollama و مدل ---
+
+  ollama pull qwen2.5
+
+Ollama باید روشن باشد. اگر روشن نبود:
+
+  ollama serve
+
+--- مرحله ۵: صدای فارسی Piper ---
+
+دو فایل زیر را دانلود کن:
+
+  fa_IR-amir-medium.onnx
+  fa_IR-amir-medium.onnx.json
+
+لینک:
+
+  https://huggingface.co/rhasspy/piper-voices/tree/main/fa/fa_IR
+
+این دو فایل را در این پوشه بگذار:
+
+  %APPDATA%\JARVIS\voices
+
+اگر پوشه نبود، خودت بساز.
+
+--- مرحله ۶: نصب وابستگی‌های Node ---
+
+در پوشه اصلی پروژه:
+
+  npm install
+
+--- مرحله ۷: اجرا ---
+
+  npm start
+
+بار اول، مدل تبدیل صدا به متن دانلود می‌شود. چند دقیقه صبر کن. بعد از آن، اجرا آفلاین است.
+
+--- مرحله ۸: ساخت نصب‌کننده ویندوز ---
+
+  npm run dist:win
+
+خروجی در پوشه dist است:
+
+  dist\JARVIS-0.1.0.exe
+
+برای ساخت فایل ZIP به‌جای نصب‌کننده:
+
+  npm run dist:win:zip
+
+--- میان‌برها ---
+
+  Ctrl + Alt + Space    نگه دار و صحبت کن
+  Ctrl + Alt + X        لغو ضبط
+  Enter                 ارسال پیام
+  Escape                توقف صدا یا بستن پنجره
+
+--- اگر مشکلی بود ---
+
+- «پایتون پیدا نشد»: Python را با Add to PATH نصب کن و ترمینال را دوباره باز کن.
+- «کتابخانه‌های هسته‌ی صدا نصب نیستند»: مرحله ۳ را دوباره اجرا کن.
+- «مدل صوتی نیست»: بار اول به اینترنت وصل شو.
+- Ollama پاسخ نمی‌دهد: ollama serve را اجرا کن و با ollama list مدل را بررسی کن.
+- میکروفون در حالت جلسه کار نمی‌کند: این درست است؛ حالت را از نشانگر بالا عوض کن.
+- صدای فارسی نیست: فایل‌های مرحله ۵ را در مسیر درست بگذار.
+
+راهنمای کامل‌تر در README.md داخل همین بسته است.
